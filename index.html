@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>循证商业 · AI 数据资产工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16201C; --ink2:#586259; --ink3:#8C958C;
+  --canvas:#F4F6F3; --surface:#FFFFFF; --soft:#EDF1ED;
+  --line:rgba(22,32,28,.11); --line2:rgba(22,32,28,.06);
+  --teal:#0E7C66; --teal-d:#0A6353; --teal-w:rgba(14,124,102,.09);
+  --amber:#B26A12; --amber-w:rgba(178,106,18,.10);
+  --coral:#BB413A; --coral-w:rgba(187,65,58,.09);
+  --green:#157F46; --warn:#B26A12; --red:#B5302A; --red-w:rgba(181,48,42,.09); --gray:#98A29A;
+  --rail:#15201C; --rail2:#1E2C26; --rail-line:rgba(255,255,255,.08);
+  --sans:'Inter','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --serif:'Noto Serif SC','Songti SC',Georgia,serif;
+  --shadow:0 1px 2px rgba(22,32,28,.04),0 4px 16px rgba(22,32,28,.05);
+  --shadow-lg:0 12px 40px rgba(22,32,28,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* sidebar */
+.side{position:fixed;top:0;left:0;bottom:0;width:236px;background:var(--rail);color:#D9E0DA;display:flex;flex-direction:column;z-index:40}
+.side .brand{padding:22px 22px 18px;border-bottom:1px solid var(--rail-line)}
+.side .logo{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:.03em;color:#fff;display:flex;align-items:center;gap:9px}
+.side .logo .mk{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--teal),#12A085);display:grid;place-items:center;color:#fff;font-size:14px;font-family:var(--serif)}
+.side .tag{font-size:11.5px;color:#8FA399;margin-top:9px}
+.side nav{flex:1;overflow-y:auto;padding:14px 12px}
+.nav-eyebrow{font-size:10px;font-weight:600;letter-spacing:.16em;color:#6E7C73;padding:14px 12px 6px;text-transform:uppercase}
+.nav-i{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;color:#C2CCC4;text-decoration:none;font-size:13.5px;font-weight:500;cursor:pointer;transition:.14s}
+.nav-i svg{width:17px;height:17px;flex:0 0 auto;opacity:.85}
+.nav-i:hover{background:var(--rail2);color:#fff}
+.nav-i.active{background:var(--rail2);color:#fff;box-shadow:inset 2.5px 0 0 var(--teal)}
+.nav-i.active svg{opacity:1;color:#3FD1AE}
+body.client .analyst-only{opacity:.35;pointer-events:none}
+.side .acct{border-top:1px solid var(--rail-line);padding:13px 16px;display:flex;align-items:center;gap:10px}
+.side .acct .av{width:32px;height:32px;border-radius:8px;background:#2A3A33;color:#7FE0C4;display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.side .acct .nm{font-size:13px;color:#E6ECE7;font-weight:600;line-height:1.3}
+.side .acct .mt{font-size:11px;color:#7E8C82}
+
+/* main */
+.main{margin-left:236px;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 30px;background:rgba(244,246,243,.84);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.crumb{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .v0{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--teal);background:var(--teal-w);padding:2px 7px;border-radius:5px}
+.tb-right{display:flex;align-items:center;gap:12px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink2);padding:6px 13px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.14s}
+.seg button svg{width:14px;height:14px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,32,28,.12)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.14s}
+.btn:hover{border-color:rgba(22,32,28,.22)}
+.btn svg{width:15px;height:15px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--teal-d);box-shadow:0 4px 14px rgba(14,124,102,.28);transform:translateY(-1px)}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:24px 30px 80px}
+.view{display:none}.view.on{display:block}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.phead h1{font-family:var(--serif);font-weight:700;font-size:23px;letter-spacing:.01em}
+.phead .sub{font-size:13px;color:var(--ink2);margin-top:5px;max-width:64ch}
+.bizchip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12.5px;color:var(--ink2)}
+.bizchip b{color:var(--ink);font-weight:600}
+.bizchip .av{width:22px;height:22px;border-radius:6px;background:var(--teal-w);color:var(--teal-d);display:grid;place-items:center;font-weight:700;font-size:11px}
+.ro{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--teal-d);background:var(--teal-w);padding:4px 10px;border-radius:7px}
+.ro svg{width:13px;height:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+
+/* 三尺子条 */
+.rulers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:760px){.rulers{grid-template-columns:1fr}}
+.ruler{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px;border-left:3px solid var(--coral)}
+.ruler.int{border-left-color:var(--teal)} .ruler.crs{border-left-color:var(--amber)}
+.ruler .rk{font-size:11.5px;color:var(--ink2);font-weight:600;display:flex;justify-content:space-between}
+.ruler .rk b{font-family:var(--serif);font-size:20px;color:var(--ink);font-weight:700}
+.ruler .rt{font-size:11px;color:var(--ink3);margin-top:3px}
+
+/* 待办队列 */
+.queue{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:760px){.queue{grid-template-columns:repeat(2,1fr)}}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;transition:.14s;border-left:3px solid var(--gray)}
+.qcard:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.qcard.amber{border-left-color:var(--amber)}.qcard.red{border-left-color:var(--red)}.qcard.teal{border-left-color:var(--teal)}.qcard.coral{border-left-color:var(--coral)}
+.qcard .qn{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1}
+.qcard .ql{font-size:12px;color:var(--ink2);margin-top:5px}
+
+/* pipeline */
+.pipe{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:18px;overflow-x:auto}
+.pstep{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pstep .pi{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 auto}
+.pi.done{background:var(--teal);color:#fff}.pi.now{background:var(--amber-w);color:var(--amber);border:1.5px solid var(--amber)}.pi.todo{background:var(--soft);color:var(--ink3)}
+.pstep .pt{font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.pstep.is-now .pt{color:var(--amber);font-weight:600}.pstep.is-todo .pt{color:var(--ink3)}
+.pline{width:22px;height:1.5px;background:var(--line);flex:0 0 auto;margin:0 6px}
+@media(max-width:760px){.pline{width:12px;margin:0 3px}.pstep .pt{display:none}.pstep.is-now .pt{display:inline}}
+
+/* 三桶视觉分区 */
+.zone{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.zone.za{border-top:3px solid var(--ink)} .zone.zb{border-top:3px solid var(--teal)} .zone.zc{border-top:3px solid var(--ink3);background:#FAFBFA}
+.zhd{display:flex;align-items:center;gap:11px;padding:14px 18px 4px}
+.zhd .zt{font-size:11px;font-weight:700;color:#fff;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--ink)}
+.zb .zhd .zt{background:var(--teal)} .zc .zhd .zt{background:var(--ink3)}
+.zhd h3{font-family:var(--serif);font-size:16px;font-weight:700}
+.zhd .zq{font-size:12px;color:var(--ink3)}
+.zbody{padding:6px 18px 18px}
+
+/* 可识别度 badge */
+.ident{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:8px}
+.ident.mid{color:var(--amber);background:var(--amber-w)} .ident.hi{color:var(--green);background:rgba(21,127,70,.10)} .ident.lo{color:var(--red);background:var(--red-w)}
+
+/* def module mini chips */
+.defmods{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+@media(max-width:760px){.defmods{grid-template-columns:repeat(2,1fr)}}
+.defmod{border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;transition:.14s;background:var(--surface)}
+.defmod:hover{border-color:rgba(22,32,28,.22)}
+.defmod .dm-n{font-size:11.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:5px}
+.defmod .dm-n i{font-style:normal;color:var(--ink3);font-family:var(--serif);font-weight:700}
+.defmod .dm-s{font-size:11px;margin-top:5px}
+
+/* dim cards (证据) */
+.dimgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:760px){.dimgrid{grid-template-columns:1fr}}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;transition:.14s;border-top:3px solid var(--teal)}
+.dcard.l1{border-top-color:var(--teal)} .dcard.l2{border-top-color:var(--amber)}
+.dcard:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.dcard .dtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dcard .dn{font-size:11px;font-weight:700}
+.l1 .dn{color:var(--teal)} .l2 .dn{color:var(--amber)}
+.dcard h4{font-size:14.5px;font-weight:700;margin-top:2px}
+.dcard .pct{font-family:var(--serif);font-weight:700;font-size:19px}
+.dcard .pbar{height:5px;border-radius:4px;background:var(--soft);overflow:hidden;margin:10px 0 9px}
+.dcard .pbar i{display:block;height:100%;border-radius:4px}
+.l1 .pbar i{background:var(--teal)} .l2 .pbar i{background:var(--amber)}
+.dcard .foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dcard .stats{display:flex;gap:10px;font-size:11px;color:var(--ink3)}
+.dcard .stats b{color:var(--ink2);font-weight:600}
+.go{font-size:12px;font-weight:600;color:var(--teal);display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.l2 .go{color:var(--amber)}
+
+.radar-c{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.radar-c svg{width:100%;max-width:248px;height:auto;flex:0 0 auto}
+.radar-c .rl{font-size:11.5px;color:var(--ink2);line-height:1.9;flex:1;min-width:150px}
+.radar-c .rl b{font-family:var(--serif);font-size:18px;color:var(--ink)}
+.xlink{font-size:12px;color:var(--amber);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:4px;white-space:nowrap}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.chip svg{width:11px;height:11px}
+.chip.ok{color:var(--green);background:rgba(21,127,70,.10)}
+.chip.auto{color:var(--teal-d);background:var(--teal-w)}
+.chip.wait{color:var(--warn);background:var(--amber-w)}
+.chip.conflict{color:var(--red);background:var(--red-w)}
+.chip.reject{color:var(--gray);background:rgba(152,162,154,.14);text-decoration:line-through}
+.chip.miss{color:var(--gray);background:rgba(152,162,154,.14)}
+.chip.ai{color:var(--teal-d);background:var(--teal-w)}
+.elv{font-family:'Inter',monospace;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.elv.lo{color:var(--red);background:var(--red-w)} .elv.mid{color:var(--amber);background:var(--amber-w)} .elv.hi{color:var(--teal-d);background:var(--teal-w)} .elv.nar{color:#7A5BB0;background:rgba(122,91,176,.10)}
+
+/* gaps */
+.sechd{display:flex;align-items:center;gap:9px;margin:24px 0 12px}
+.sechd h2{font-size:15px;font-weight:700}
+.sechd .ln{flex:1;height:1px;background:var(--line2)}
+.sechd .cnt{font-size:11.5px;color:var(--ink3)}
+.gaps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface)}
+.gap{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.gap:last-child{border-bottom:0}
+.gap .sev{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.sev.hi{background:var(--red)}.sev.mid{background:var(--amber)}.sev.lo{background:var(--gray)}
+.gap .gtxt{flex:1;min-width:0}
+.gap .gt{font-size:13.5px;font-weight:600}
+.gap .gt .tag{font-size:10.5px;font-weight:600;color:var(--ink3);background:var(--soft);padding:1px 6px;border-radius:5px;margin-right:7px}
+.gap .gd{font-size:12px;color:var(--ink2);margin-top:2px}
+.gap .gr{font-size:11px;white-space:nowrap;text-align:right}
+.gap .gr .imp{color:var(--coral);font-weight:700;font-size:13px;display:block}
+
+/* tables */
+.tbl-wrap{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);overflow-x:auto}
+table.eu{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+table.eu thead th{background:#F7F9F7;color:var(--ink2);font-weight:600;text-align:left;padding:11px 14px;font-size:12px;border-bottom:1px solid var(--line)}
+table.eu td{padding:13px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.eu tr:last-child td{border-bottom:0}
+table.eu tr.airow{background:var(--teal-w)} table.eu tr.conf{background:var(--red-w)} table.eu tr.rej td{opacity:.6}
+.eu .claim{font-weight:600;color:var(--ink);max-width:300px}
+.eu .claim small{display:block;font-weight:400;color:var(--ink3);font-size:11px;margin-top:3px}
+.eu .claim .warn{color:var(--red);font-weight:600}
+.eu .src{color:var(--ink2);font-size:12px;white-space:nowrap}
+.eu .act{font-size:12px;font-weight:600;color:var(--teal);cursor:pointer;white-space:nowrap}
+.eu .act.amber{color:var(--amber)}.eu .act.red{color:var(--red)}
+.legend-row{display:flex;flex-wrap:wrap;gap:14px;margin:2px 0 14px;font-size:11.5px;color:var(--ink3);align-items:center}
+.legend-row .lg{display:inline-flex;align-items:center;gap:5px}
+.lead{font-size:13.5px;color:#33403a;border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin:4px 0 18px;line-height:1.65;max-width:74ch}
+.lead b{color:var(--ink);font-weight:700}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;margin-bottom:12px;font-weight:500}
+.backlink:hover{color:var(--ink)}
+.redline{font-size:12px;color:var(--ink3);margin-top:14px;display:flex;gap:7px;align-items:flex-start;max-width:74ch}
+.redline svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px;color:var(--teal)}
+.note{background:var(--teal-w);border:1px solid rgba(14,124,102,.2);border-radius:11px;padding:13px 16px;font-size:12.8px;color:#2c4d44;line-height:1.6;margin-top:14px}
+.note b{color:var(--teal-d)}
+/* 最小闭环导览条 */
+.loopbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.loopbar .lb-h{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.loopbar .lb-h .tg{font-size:10px;font-weight:700;color:#fff;background:var(--teal);padding:2px 8px;border-radius:6px;letter-spacing:.04em}
+.loopsteps{display:flex;align-items:stretch;flex-wrap:wrap}
+.loopstep{flex:1;min-width:148px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.14s;background:var(--surface)}
+.loopstep:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow)}
+.loopstep.win{border-color:var(--teal);background:var(--teal-w)}
+.loopstep .ls-n{font-size:11px;font-weight:700;color:var(--teal)}
+.loopstep .ls-t{font-size:13.5px;font-weight:700;margin-top:3px}
+.loopstep .ls-d{font-size:11px;color:var(--ink3);margin-top:2px}
+.loopstep .ls-r{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--green);margin-top:2px}
+.loop-arrow{display:flex;align-items:center;color:var(--ink3);padding:0 6px;flex:0 0 auto}.loop-arrow svg{width:18px;height:18px}
+@media(max-width:760px){.loopstep{min-width:130px}.loop-arrow{transform:rotate(90deg)}}
+/* before/after */
+.ba{display:flex;align-items:stretch;flex-wrap:wrap;margin:6px 0 18px}
+.ba-card{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.ba-card.after{border-color:var(--teal);background:var(--teal-w)}
+.ba-card .bk{font-size:12px;color:var(--ink2);font-weight:600}
+.ba-card .bv{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.1;margin-top:4px}
+.ba-card .bs{font-size:12px;color:var(--ink3);margin-top:2px}
+.ba-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;text-align:center;flex:0 0 auto}
+.ba-mid .bm-t{font-size:11.5px;color:var(--ink2);font-weight:600}.ba-mid svg{width:26px;height:26px;color:var(--teal);margin:6px 0}.ba-mid .bm-n{font-size:11px;color:var(--ink3)}
+.deltapill{display:inline-flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:14px;color:var(--green);background:rgba(21,127,70,.12);padding:3px 10px;border-radius:20px;margin-top:8px}
+@media(max-width:760px){.ba-mid{padding:10px 0}.ba-mid svg{transform:rotate(90deg)}}
+/* 对照 */
+.cmp{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.cmp .cr{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.cmp .cr:last-child{border-bottom:0}.cmp .cr.net{background:var(--teal-w);font-weight:700}
+.cmp .cr .cl{flex:1;color:var(--ink2)} .cmp .cr .cl b{color:var(--ink)}
+.cmp .cr .cv{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap}
+.cmp .cr .cv.up{color:var(--green)} .cmp .cr .cv.flat{color:var(--ink3)}
+/* 发布系统 */
+.qpick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.qchip{font-size:13px;color:var(--ink2);border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 13px;cursor:pointer;transition:.14s}
+.qchip:hover{border-color:var(--teal);color:var(--teal-d)} .qchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.docprev{border:1px solid var(--line);border-radius:12px;background:#FBFCFB;padding:18px 22px;box-shadow:var(--shadow)}
+.docprev .dpt{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-bottom:9px;text-transform:uppercase}
+.docprev .dt{font-family:var(--serif);font-weight:700;font-size:16.5px;margin-bottom:11px}
+.docprev p{font-size:13.5px;color:#33403a;line-height:1.75;margin-bottom:7px}
+.docprev .cite{font-size:10.5px;font-weight:600;color:var(--teal-d);background:var(--teal-w);padding:1px 6px;border-radius:5px;margin-left:3px;white-space:nowrap}
+.docprev .srcfoot{font-size:11.5px;color:var(--ink3);margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.grab{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.grab span{font-size:12px;color:var(--green);display:inline-flex;align-items:center;gap:5px;background:rgba(21,127,70,.08);padding:5px 10px;border-radius:8px;font-weight:600}
+.grab span svg{width:12px;height:12px}
+.grab span.todo{color:var(--ink3);background:var(--soft)}
+
+/* def detail */
+.defsec{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;background:var(--surface);box-shadow:var(--shadow)}
+.defh{display:flex;align-items:center;gap:11px;margin-bottom:13px;flex-wrap:wrap}
+.defh .dnum{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
+.defh h3{font-family:var(--serif);font-size:17px;font-weight:700}
+.defh .defp{font-size:12px;color:var(--ink3)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+.fblk{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--surface)}
+.fblk .fl{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+.fblk .fv{font-size:13.5px;color:#33403a;line-height:1.6}
+.fblk .fv b{color:var(--ink);font-weight:600}
+
+/* 发布产物 (灰/虚线) */
+.pubwrap{border:1.5px dashed rgba(22,32,28,.22);border-radius:14px;padding:18px 20px;background:#FAFBFA;margin-bottom:14px}
+.pubtag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink3);background:var(--soft);padding:3px 9px;border-radius:7px;letter-spacing:.04em}
+
+/* filter (证据总库) */
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:13px}
+.filt .fl2{font-size:11.5px;color:var(--ink3);font-weight:600}
+.fchip{font-size:12px;color:var(--ink2);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 11px;cursor:pointer;transition:.14s;user-select:none}
+.fchip:hover{border-color:var(--teal);color:var(--teal-d)} .fchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.fsearch{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13px;outline:none;font-family:var(--sans)}
+.fsearch:focus{border-color:var(--teal)}
+
+/* factor cards (评估) */
+.facgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
+@media(max-width:820px){.facgrid{grid-template-columns:1fr}}
+.factor{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);border-top:3px solid var(--teal)}
+.factor.ext{border-top-color:var(--coral)} .factor.int{border-top-color:var(--teal)} .factor.cross{border-top-color:var(--amber)}
+.factor .fk{font-size:12px;font-weight:600;color:var(--ink2)}
+.factor .fnum{font-family:var(--serif);font-weight:900;font-size:42px;line-height:1;margin:8px 0 2px}
+.factor .fnum small{font-size:15px;color:var(--ink3);font-family:var(--sans);font-weight:600}
+.factor .fbar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin:12px 0}
+.factor .fbar i{display:block;height:100%;border-radius:4px}
+.factor.ext .fbar i{background:var(--coral)} .factor.int .fbar i{background:var(--teal)} .factor.cross .fbar i{background:var(--amber)}
+.factor .fp{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:8px}
+.factor .fp b{color:var(--ink)}
+.men{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600}
+.men svg{width:13px;height:13px}
+.men.yes{color:var(--green)} .men.no{color:var(--ink3)}
+table.sch{width:100%;border-collapse:collapse;font-size:13px}
+table.sch thead th{background:#F7F9F7;color:var(--ink2);font-weight:600;text-align:left;padding:11px 14px;font-size:12px;border-bottom:1px solid var(--line)}
+table.sch td{padding:12px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.sch tr:last-child td{border-bottom:0}
+table.sch td.task{font-weight:600;color:var(--ink)}
+table.sch td .corr{font-size:11px;color:var(--ink3);display:block;margin-top:2px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(22,32,28,.45);backdrop-filter:blur(3px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px}
+.scrim.on{display:flex}
+.modal{width:100%;max-width:660px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
+.modal .mh{background:var(--rail);color:#fff;padding:18px 22px;flex:0 0 auto;position:relative}
+.modal .mh h3{font-family:var(--serif);font-size:17px;font-weight:700}
+.modal .mh p{font-size:12.5px;color:#9DB0A6;margin-top:3px}
+.modal .mx{position:absolute;top:15px;right:16px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center}
+.modal .mb{padding:20px 22px;overflow-y:auto;flex:1}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;background:#FAFBFA}
+.drop{border:1.5px dashed rgba(14,124,102,.4);border-radius:12px;background:var(--teal-w);padding:24px;text-align:center}
+.drop svg{width:30px;height:30px;color:var(--teal);margin-bottom:8px}
+.drop h4{font-size:14px;font-weight:700}.drop p{font-size:12px;color:var(--ink2);margin-top:4px}
+.srcrow{display:flex;gap:8px;margin-top:13px}.srcrow input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px;outline:none}
+.an-load{display:none;text-align:center;padding:34px}.an-load .sp{width:34px;height:34px;border:3px solid var(--soft);border-top-color:var(--teal);border-radius:50%;margin:0 auto 12px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.an-res{display:none}.an-res .rg{margin-bottom:16px}
+.an-res .rg-h{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;gap:7px}.an-res .rg-h .ld{width:8px;height:8px;border-radius:3px}
+.eitem{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;display:flex;gap:11px;align-items:flex-start}
+.eitem .ck{margin-top:2px;width:16px;height:16px;flex:0 0 auto;accent-color:var(--teal)}
+.eitem .ex{font-size:13px;color:var(--ink);line-height:1.5}
+.eitem .em{font-size:11px;color:var(--ink3);margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.eitem .em b{color:var(--ink2);font-weight:600}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:11px 18px;border-radius:10px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.2s;z-index:90;display:flex;align-items:center;gap:8px}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}#toast svg{width:15px;height:15px;color:#3FD1AE}
+@media(max-width:820px){.side{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body class="analyst">
+
+<aside class="side">
+  <div class="brand">
+    <div class="logo"><span class="mk">证</span>循证商业</div>
+    <div class="tag">AI 数据资产工作台</div>
+  </div>
+  <nav>
+    <a class="nav-i active" data-nav="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>资产总览</a>
+    <a class="nav-i analyst-only" data-nav="evid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 5v14"/></svg>证据总库</a>
+    <div class="nav-eyebrow">发布 · 系统②</div>
+    <a class="nav-i analyst-only" data-nav="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>内容生成</a>
+    <a class="nav-i analyst-only" data-nav="dist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>发布追踪</a>
+    <div class="nav-eyebrow">评估</div>
+    <a class="nav-i analyst-only" data-nav="eval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 3H5v18h14V9"/><path d="M9 14l2.5-2.5 2 2L21 7"/><path d="M14 3h6v6"/></svg>评估报告</a>
+    <a class="nav-i analyst-only" data-nav="recall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>召回诊断</a>
+    <a class="nav-i analyst-only" data-nav="loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>闭环报告 <span style="font-size:10px;color:#6E7C73;margin-left:2px">净提升</span></a>
+    <a class="nav-i" data-nav="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3v18h14"/><path d="M9 14l3-3 2 2 4-5"/></svg>缺口与排期</a>
+  </nav>
+  <div class="acct">
+    <div class="av">膳</div>
+    <div><div class="nm">膳源 · 控糖代餐</div><div class="mt">大客户 · 高触达交付</div></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="crumb" id="crumb"><b>资产总览</b><span class="v0">方向稿 v0.3</span></div>
+    <div class="tb-right">
+      <div class="seg" id="role-seg">
+        <button class="on" data-role="analyst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 4-3.5 6.5-8 9-4.5-2.5-8-5-8-9V7l8-4Z"/></svg>分析师作业台</button>
+        <button data-role="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>客户视图</button>
+      </div>
+      <button class="btn pri" id="act-analyst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>AI 一遍过</button>
+      <button class="btn" id="act-client" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>导出客户报告</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ============ 资产总览 · 作业台（主轴：待办 + 三桶视觉分区） ============ -->
+    <section class="view on" id="view-overview">
+      <div class="phead">
+        <div><h1>资产盘点 · 作业台</h1><div class="sub">从待办出发：哪儿红了去补哪儿。资产分三类——<b>定义卡</b>(声明) / <b>证据库</b>(可验证证据) / <b>发布产物</b>(派生·不进库)。</div></div>
+        <div class="bizchip"><span class="av">膳</span><b>膳源 · 控糖代餐</b> · 保健食品 · 大客户</div>
+      </div>
+
+      <!-- 最小闭环 · 可演示主线 -->
+      <div class="loopbar">
+        <div class="lb-h"><span class="tg">MVP</span>最小闭环 · 证明「补证据 → 召回↑」（点任一步跳过去）</div>
+        <div class="loopsteps">
+          <div class="loopstep" data-nav="def"><div class="ls-n">① 定义卡</div><div class="ls-t">让 AI 认出你</div><div class="ls-d">归对类、对上提问</div></div>
+          <div class="loop-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="loopstep" data-nav="21"><div class="ls-n">② 证据库</div><div class="ls-t">补硬证据</div><div class="ls-d">第三方检测 → 入库</div></div>
+          <div class="loop-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="loopstep" data-nav="gen"><div class="ls-n">③ 生成·发布</div><div class="ls-t">证据→循证内容</div><div class="ls-d">发到 AI 会采纳的源</div></div>
+          <div class="loop-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="loopstep" data-nav="recall"><div class="ls-n">④ AVS-O</div><div class="ls-t">实测召回</div><div class="ls-d">8 平台谁推荐你</div></div>
+          <div class="loop-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="loopstep win" data-nav="loop"><div class="ls-n">⑤ 闭环报告</div><div class="ls-t">前后对比</div><div class="ls-r">净提升 +27pt</div></div>
+        </div>
+      </div>
+
+      <!-- 三尺子 -->
+      <div class="rulers">
+        <div class="ruler ext" data-nav="recall"><div class="rk">AI 实测分 · AVS-O<b>32</b></div><div class="rt">唯一疗效数 · 8 平台 3 个会推荐</div></div>
+        <div class="ruler int"><div class="rk">家底体检 · AAS<b>53</b></div><div class="rt">证据完整度 + 硬度 E0–E5</div></div>
+        <div class="ruler crs"><div class="rk">承接力 · CRS<b>48</b></div><div class="rt">官网/落地页接得住吗</div></div>
+      </div>
+
+      <!-- 待办队列（驱动） -->
+      <div class="queue">
+        <div class="qcard amber" data-toast="待核队列：12 条证据待人工核验"><div class="qn" style="color:var(--amber)">12</div><div class="ql">待核证据</div></div>
+        <div class="qcard red" data-toast="冲突队列：2 处同一事实互相矛盾，待裁"><div class="qn" style="color:var(--red)">2</div><div class="ql">存疑 / 冲突</div></div>
+        <div class="qcard teal" data-nav="21"><div class="qn" style="color:var(--teal)">5</div><div class="ql">AI 待确认</div></div>
+        <div class="qcard coral" data-nav="client"><div class="qn" style="color:var(--coral)">8</div><div class="ql">缺口待生成</div></div>
+      </div>
+
+      <div class="pipe" id="pipe-a"></div>
+
+      <!-- A 定义卡 -->
+      <div class="zone za">
+        <div class="zhd"><span class="zt">A</span><h3>定义卡</h3><span class="zq">让 AI 认出你、归对类 · 声明，不打 E0–E5</span></div>
+        <div class="zbody">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="ident mid"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>AI 可识别度：中（商业定位/差异化缺料）</span>
+            <span class="go" data-nav="def">展开定义卡 ›</span>
+          </div>
+          <div class="defmods">
+            <div class="defmod" data-nav="def"><div class="dm-n"><i>①</i>身份识别</div><div class="dm-s"><span class="chip ok">清晰</span></div></div>
+            <div class="defmod" data-nav="def"><div class="dm-n"><i>②</i>人群场景</div><div class="dm-s"><span class="chip ok">清晰</span></div></div>
+            <div class="defmod" data-nav="def"><div class="dm-n"><i>③</i>商业定位</div><div class="dm-s"><span class="chip wait">待补</span></div></div>
+            <div class="defmod" data-nav="def"><div class="dm-n"><i>④</i>差异化·赛道</div><div class="dm-s"><span class="chip wait">待证据</span></div></div>
+            <div class="defmod" data-nav="def"><div class="dm-n"><i>⑤</i>边界/合规</div><div class="dm-s"><span class="chip ok">清晰</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B 证据库 -->
+      <div class="zone zb">
+        <div class="zhd"><span class="zt">B</span><h3>证据库</h3><span class="zq">让 AI 信你、推荐你 · Evidence Unit，打 E0–E5</span></div>
+        <div class="zbody">
+          <div class="radar-c">
+            <svg class="radar-svg" viewBox="0 0 320 260"></svg>
+            <div class="rl">家底硬度 <b>53</b>/100<br>5 个证据维 · 信任背书最弱<br><span class="xlink" data-nav="comp"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>竞品对比（横切视图）›</span></div>
+          </div>
+          <div class="dimgrid">
+            <div class="dcard l1" data-nav="11"><div class="dtop"><div><div class="dn">1.1 实体真相</div><h4>链路溯源</h4></div><div class="pct" style="color:var(--teal)">70%</div></div><div class="pbar"><i style="width:70%"></i></div><div class="foot"><div class="stats"><span><b>9</b> 证据</span><span><b>6</b> 已核</span></div><span class="go">校验 ›</span></div></div>
+            <div class="dcard l1" data-nav="12"><div class="dtop"><div><div class="dn">1.2 实体真相</div><h4>性能实证</h4></div><div class="pct" style="color:var(--teal)">60%</div></div><div class="pbar"><i style="width:60%"></i></div><div class="foot"><div class="stats"><span><b>7</b> 证据</span><span class="chip wait">缺第三方</span></div><span class="go">校验 ›</span></div></div>
+            <div class="dcard l2" data-nav="21"><div class="dtop"><div><div class="dn">2.1 信任背书</div><h4>第三方证据</h4></div><div class="pct" style="color:var(--amber)">35%</div></div><div class="pbar"><i style="width:35%"></i></div><div class="foot"><div class="stats"><span><b>6</b> 证据</span><span class="chip conflict">2 冲突</span></div><span class="go">校验 ›</span></div></div>
+            <div class="dcard l2" data-nav="22"><div class="dtop"><div><div class="dn">2.2 信任背书</div><h4>真实表现</h4></div><div class="pct" style="color:var(--amber)">45%</div></div><div class="pbar"><i style="width:45%"></i></div><div class="foot"><div class="stats"><span><b>5</b> 证据</span><span class="chip wait">缺口径</span></div><span class="go">校验 ›</span></div></div>
+            <div class="dcard l2" data-nav="23"><div class="dtop"><div><div class="dn">2.3 信任背书</div><h4>行业标准 <span style="font-size:10px;color:var(--ink3)">权威顶点</span></h4></div><div class="pct" style="color:var(--amber)">25%</div></div><div class="pbar"><i style="width:25%"></i></div><div class="foot"><div class="stats"><span><b>1</b> 证据</span><span class="chip miss">未立标</span></div><span class="go">校验 ›</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C 发布产物 -->
+      <div class="zone zc">
+        <div class="zhd"><span class="zt">C</span><h3>发布产物</h3><span class="zq">由定义卡派生 · 不进资产库 → 喂内容生成 / 召回</span></div>
+        <div class="zbody">
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <div style="font-size:13px;color:var(--ink2)"><b style="font-family:var(--serif);font-size:18px;color:var(--ink)">12</b> 条 痛点翻译 query　·　<b style="font-family:var(--serif);font-size:18px;color:var(--ink)">4</b> 条 场景表达 copy</div>
+            <span class="go" data-nav="pub" style="color:var(--ink3)">查看发布产物 ›</span>
+            <span class="go" data-nav="recall" style="color:var(--ink3)">→ 召回诊断用这组 query ›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 缺口与行动 -->
+      <div class="sechd"><h2>缺口与行动</h2><span class="cnt">按对"被 AI 推荐"的影响排序</span><span class="ln"></span></div>
+      <div class="gaps">
+        <div class="gap" data-nav="21"><span class="sev hi"></span><div class="gtxt"><div class="gt"><span class="tag">证据 · 2.1</span>委托 CMA / SGS 第三方检测（GI 等）</div><div class="gd">自检不算独立证据,当前最大短板。</div></div><div class="gr"><span class="imp">影响极高</span></div></div>
+        <div class="gap" data-nav="23"><span class="sev hi"></span><div class="gtxt"><div class="gt"><span class="tag">证据 · 2.3</span>定义「低 GI 控糖代餐」行业标准</div><div class="gd">抢定义权 = 定 AI 评判这品类的尺子。</div></div><div class="gr"><span class="imp">影响高</span></div></div>
+        <div class="gap" data-nav="def"><span class="sev mid"></span><div class="gtxt"><div class="gt"><span class="tag">定义卡 · ③</span>补「商业定位」：价格带 / 价值主张 / 渠道</div><div class="gd">"性价比高的控糖代餐""哪儿能买到"——AI 推荐很看这个。</div></div><div class="gr"><span class="imp">影响中</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ A 定义卡 ============ -->
+    <section class="view" id="view-def">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead">
+        <div><h1>定义卡 · 让 AI 认出你</h1><div class="sub">声明 / 分类（<b>不打 E0–E5</b>，度量的是 AI 可识别度、清不清楚）。AI 归错类，后面证据再硬也匹配不到。</div></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="ident mid"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>AI 可识别度：中</span>
+          <button class="btn sm" data-toast="把定义卡喂给 AI，看它归类对不对（演示）：识别为「代餐/控糖食品」✓，但价格/渠道缺失">测一下 AI 怎么归类你</button>
+        </div>
+      </div>
+
+      <div class="defsec">
+        <div class="defh"><span class="dnum">①</span><h3>身份识别</h3><span class="defp">给产品打 AI 可识别的品类标签（不是情绪标签）</span></div>
+        <div class="fgrid">
+          <div class="fblk"><div class="fl">商家输入</div><div class="fv">品牌名 · 品类 · 子品类 · 形态 · 价格带 · 规格 · 核心成分 · 材料 · 技术 · 使用方式 · 销售渠道 · 竞品 · 自认核心卖点</div></div>
+          <div class="fblk"><div class="fl">AI 可懂的输出</div><div class="fv">主品类「代餐 / 功能性食品」· 子品类「<b>低 GI 控糖代餐</b>」· 场景类目「早餐替代 / 控糖正餐」· AI 识别属性「代餐粉 / 膳食纤维 / 控糖」</div></div>
+        </div>
+        <div class="note"><b>重建案例：</b>商家原表达「健康轻断食神器」（情绪/口号，AI 无法归类）→ 重建为 主品类「代餐」、子品类「低 GI 控糖代餐」、核心场景「早餐替代 / 加班顶饱 / 控糖正餐」。</div>
+      </div>
+
+      <div class="defsec">
+        <div class="defh"><span class="dnum">②</span><h3>人群场景</h3><span class="defp">具体到 9 维画像 + 高/中/不适配 + 搜索时间</span></div>
+        <div class="fgrid">
+          <div class="fblk"><div class="fl">9 维画像（不写「女性/年轻人」）</div><div class="fv">年龄 25–40 · 性别不限偏女 · 生活方式都市快节奏 · 消费力中高 · 痛点状态控糖/减脂焦虑 · 动机控糖不饿肚 · 购买场景囤货/复购 · 角色自用为主 · 关注点 GI/糖/蛋白</div></div>
+          <div class="fblk"><div class="fl">场景 × 搜索时间</div><div class="fv">早餐替代（早）· 加班顶饱（下午）· 健身后补充（晚）——对应用户在 AI 前端不同时段的<b>真实提问</b></div></div>
+          <div class="fblk"><div class="fl">高 / 中适配</div><div class="fv">高：控糖正餐替代；中：送健身的人 / 礼盒</div></div>
+          <div class="fblk"><div class="fl" style="color:var(--red)">不适合（明确说）</div><div class="fv">疾病治疗 · 快速降糖见效 · 替代降糖药 · 孕妇/儿童遵医嘱——明确「不适合」反而增信</div></div>
+        </div>
+      </div>
+
+      <div class="defsec" style="border-left:3px solid var(--amber)">
+        <div class="defh"><span class="dnum" style="background:var(--amber)">③</span><h3>商业定位 <span style="font-size:11px;color:var(--amber);font-weight:600">新增</span></h3><span class="defp">价格 / 价值 / 可得性——AI 推荐很看"性价比"和"买得到"</span></div>
+        <div class="fgrid">
+          <div class="fblk"><div class="fl">价格带 / 价值主张</div><div class="fv">客单 ¥8–12/餐 · 中端 · 价值主张「控糖代餐里少有第三方实测 GI 的」<span class="chip wait" style="margin-top:8px">价值主张待证据支撑</span></div></div>
+          <div class="fblk"><div class="fl">销售渠道 / 可得性</div><div class="fv">天猫旗舰 · 京东自营 · 抖音小店 · 山姆（待入）——「哪儿能买到」要让 AI 答得出</div></div>
+        </div>
+      </div>
+
+      <div class="defsec">
+        <div class="defh"><span class="dnum">④</span><h3>差异化 · 赛道</h3><span class="defp">你声称的差异与位置（必须由证据库支撑，不能裸奔）</span></div>
+        <div class="fgrid">
+          <div class="fblk"><div class="fl">声称的差异点</div><div class="fv">GI 32 有实测数 · 0 添加蔗糖且第三方检测 · 赤藓糖醇而非麦芽糖醇</div></div>
+          <div class="fblk"><div class="fl">对标 / 赛道位置</div><div class="fv">控糖代餐赛道里走「可量化 + 可验证」<span class="go" data-nav="comp" style="margin-top:8px">→ 看竞品对比证据 ›</span></div></div>
+        </div>
+        <p class="note"><b>注意：</b>差异化是「声称」,放定义卡；支撑它的对比数据在证据库的「竞品对比」。声称不能裸奔——没证据就只是另一句卖点。</p>
+      </div>
+
+      <div class="defsec">
+        <div class="defh"><span class="dnum">⑤</span><h3>边界 / 合规</h3><span class="defp">「我是什么」+「我不是什么」（求边界不是求多）</span></div>
+        <div class="fgrid">
+          <div class="fblk"><div class="fl" style="color:var(--green)">我是什么</div><div class="fv">控糖人群的低 GI 代餐 / 正餐替代</div></div>
+          <div class="fblk"><div class="fl" style="color:var(--red)">我不是什么</div><div class="fv">不是降糖药 · 不替代治疗 · 不宣称疗效 · 不夸大（普通食品讲抗癌=AI 减分）</div></div>
+        </div>
+      </div>
+
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>定义卡是声明,质量看"AI 认不认得、清不清楚",不打 E0–E5；但里面的事实（价格/渠道/成分）仍要和证据库一致、不冲突。</p>
+    </section>
+
+    <!-- ============ 证据 · 1.1 链路溯源 ============ -->
+    <section class="view" id="view-11">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1><span style="color:var(--teal)">1.1</span> 链路溯源 · 校验</h1><div class="sub">证据库 · 实体真相 · 完整度 70%</div></div><button class="btn pri act-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>AI 一遍过</button></div>
+      <p class="lead">把配料从源头到成品每一步拆成可核对数据点。控糖代餐命门：<b>配料来源真实 + 0 添加蔗糖可核</b>。</p>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>节点</th><th>当前数据</th><th style="width:130px">凭证</th><th style="width:110px">校验</th><th style="width:70px">操作</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">配料源头<small>产地·供应商·批次</small></td><td>赤藓糖醇(进口) · 新西兰乳清蛋白 · 供应商 A 级</td><td class="src">采购单·资质</td><td><span class="chip ok">已核-人工</span></td><td><span class="act">编辑</span></td></tr>
+          <tr><td class="claim">生产工艺<small>工厂·资质</small></td><td>自有工厂 · 低温烘焙 · SC11xxx</td><td class="src">SC 证·实拍</td><td><span class="chip ok">已核-人工</span></td><td><span class="act">编辑</span></td></tr>
+          <tr><td class="claim">品控质检<small>检验项·留样</small></td><td>每批农残/微生物/重金属自检</td><td class="src">自检报告</td><td><span class="chip wait">待核·自检</span></td><td><span class="act amber">补第三方</span></td></tr>
+          <tr><td class="claim">仓储物流<small>条件·周转</small></td><td>常温避光 · 保质期 12 月 · 周转 &lt; 30 天</td><td class="src">仓储记录</td><td><span class="chip auto">已核-自动</span></td><td><span class="act">编辑</span></td></tr>
+          <tr><td class="claim">一物一码追溯</td><td style="color:var(--ink3);font-style:italic">未上线 — 建议上「扫码看全链路」</td><td class="src">—</td><td><span class="chip miss">缺失</span></td><td><span class="act">去填</span></td></tr>
+        </tbody></table></div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>红线：链路数据必须真实可溯源，Verifier 强制校验，不能编。</p>
+    </section>
+
+    <!-- ============ 证据 · 1.2 性能实证 ============ -->
+    <section class="view" id="view-12">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1><span style="color:var(--teal)">1.2</span> 性能实证 · 校验</h1><div class="sub">证据库 · 实体真相 · 完整度 60%</div></div><button class="btn pri act-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>AI 一遍过</button></div>
+      <p class="lead">用<b>数字</b>代替「控糖好」。每条带 <b>测试条件 + 对比口径</b>。</p>
+      <div class="legend-row"><span style="color:var(--ink2);font-weight:600">硬度</span><span class="lg"><span class="elv lo">E0/E1</span>口号·自夸</span><span class="lg"><span class="elv mid">E2/E3</span>参数·用户案例</span><span class="lg"><span class="elv hi">E4/E5</span>第三方·可验证</span></div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>指标</th><th>数值</th><th>测试条件 / 对比</th><th style="width:88px">硬度</th><th style="width:108px">校验</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">GI 值</td><td>32（低 GI）</td><td class="src" style="white-space:normal">自检·缺行业对比</td><td><span class="elv mid">E2 自报</span></td><td><span class="chip wait">存疑·待第三方</span></td></tr>
+          <tr><td class="claim">添加糖</td><td>0 g/份</td><td class="src" style="white-space:normal">第三方检测·国标限值</td><td><span class="elv hi">E4 第三方</span></td><td><span class="chip ok">已核-人工</span></td></tr>
+          <tr class="conf"><td class="claim">膳食纤维</td><td>8 g/份 <span style="color:var(--red);font-size:11px">⚠ 与详情页 6g 冲突</span></td><td class="src" style="white-space:normal">—</td><td><span class="elv mid">E2</span></td><td><span class="chip conflict">冲突·待裁</span></td></tr>
+          <tr><td class="claim">热量</td><td>142 kcal/份</td><td class="src" style="white-space:normal">标签实测</td><td><span class="elv mid">E2</span></td><td><span class="chip auto">已核-自动</span></td></tr>
+        </tbody></table></div>
+    </section>
+
+    <!-- ============ 证据 · 2.1 第三方证据 ============ -->
+    <section class="view" id="view-21">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1><span style="color:var(--amber)">2.1</span> 第三方证据 · 校验</h1><div class="sub">证据库 · 信任背书 · 完整度 35% · 2 处冲突待裁</div></div><button class="btn pri act-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>AI 一遍过</button></div>
+      <p class="lead">灵魂是<b>独立性</b>——独立第三方出、且被引用才高分。每条打 出处 + E0–E5；矛盾标红待裁；<b>判定权在人</b>。</p>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>证据 / 主张</th><th style="width:140px">出处</th><th style="width:88px">硬度</th><th style="width:118px">校验</th><th style="width:80px">操作</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">有机认证 · 中绿华夏（GF25092xx）<small>品牌级</small></td><td class="src">证书原件.pdf</td><td><span class="elv hi">E4 第三方</span></td><td><span class="chip ok">已核-人工</span></td><td><span class="act">查看</span></td></tr>
+          <tr><td class="claim">GI 值 32（低 GI）<small>SKU 级</small></td><td class="src">企业自检.pdf</td><td><span class="elv mid">E2 自报</span></td><td><span class="chip wait">存疑·待第三方</span></td><td><span class="act amber">索取第三方</span></td></tr>
+          <tr><td class="claim">院士领衔配方研发<small>叙事论证·待佐证</small></td><td class="src">创始人访谈</td><td><span class="elv nar">叙事</span></td><td><span class="chip wait">待佐证</span></td><td><span class="act amber">找协议/论文</span></td></tr>
+          <tr class="airow"><td class="claim">与某大学联合控糖研究<small>⌁ AI 从媒体稿抽取</small></td><td class="src">行业媒体</td><td><span class="elv mid">E? 待定</span></td><td><span class="chip ai">AI 待确认</span></td><td><span class="act">确认/溯源</span></td></tr>
+          <tr class="conf"><td class="claim">膳食纤维 8g/份 <span class="warn">⚠ 与详情页 6g 冲突</span></td><td class="src">规格表 vs 详情页</td><td><span class="elv mid">E2</span></td><td><span class="chip conflict">冲突·待裁</span></td><td><span class="act red">裁定</span></td></tr>
+          <tr class="rej"><td class="claim">「控糖黑科技，行业领先」<small>纯口号</small></td><td class="src">官网首页</td><td><span class="elv lo">E0 口号</span></td><td><span class="chip reject">拒绝</span></td><td><span style="color:var(--ink3);font-size:12px">—</span></td></tr>
+        </tbody></table></div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>红线：不可证实的不入库。E0/E1 纯自夸不作为证据；存疑/冲突进人工队列裁定。</p>
+    </section>
+
+    <!-- ============ 证据 · 2.2 真实表现 ============ -->
+    <section class="view" id="view-22">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1><span style="color:var(--amber)">2.2</span> 真实表现 · 校验</h1><div class="sub">证据库 · 信任背书 · 完整度 45%</div></div><button class="btn pri act-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>AI 一遍过</button></div>
+      <p class="lead">「用了之后」的表现,带 <b>规模与抽样口径</b> 才可信——AI 最信、最难造假。</p>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>类型</th><th>数值</th><th>规模与口径</th><th style="width:100px">来源</th><th style="width:108px">校验</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">复购率</td><td>38%</td><td class="src" style="white-space:normal">近 6 月 · 全量订单</td><td class="src">电商后台</td><td><span class="chip wait">待核·口径</span></td></tr>
+          <tr><td class="claim">控糖回访满意度</td><td>86%</td><td class="src" style="white-space:normal">抽样 500 / 总 2 万</td><td class="src">自做问卷</td><td><span class="chip wait">建议第三方</span></td></tr>
+          <tr><td class="claim">真实评价</td><td>4.8/5（1.2万条）</td><td class="src" style="white-space:normal">平台聚合·防刷待核</td><td class="src">京东/天猫</td><td><span class="chip wait">待核</span></td></tr>
+          <tr><td class="claim">长期跟踪报告</td><td style="color:var(--ink3);font-style:italic">未做</td><td class="src">—</td><td class="src">—</td><td><span class="chip miss">缺失</span></td></tr>
+        </tbody></table></div>
+    </section>
+
+    <!-- ============ 证据 · 2.3 行业标准（权威顶点） ============ -->
+    <section class="view" id="view-23">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1><span style="color:var(--amber)">2.3</span> 行业标准 <span style="font-size:14px;color:var(--ink3)">· 信任背书的权威顶点</span></h1><div class="sub">证据库 · 信任背书 · 完整度 25% · 最大机会、最空白</div></div></div>
+      <p class="lead"><b>定义了标准，就定义了 AI 评判这品类的尺子</b>。它要靠论文/科学依据,是信任背书的<b>顶点</b>,不是"对外表达"。谁定义「低 GI 控糖代餐」标准,谁就是老大。</p>
+      <div class="fgrid" style="margin-bottom:14px">
+        <div class="fblk"><div class="fl">姿势一 · 主动定义</div><div class="fv">在空白处立标：<b>「低 GI 控糖代餐 = GI ≤ 35 且 0 添加蔗糖且膳食纤维 ≥ Xg」</b></div></div>
+        <div class="fblk"><div class="fl">姿势二 · 引领权威</div><div class="fv">对接 <b>GB/T 低 GI 食品</b> 标准，做标杆执行者</div></div>
+      </div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>标准要素</th><th>当前</th><th style="width:120px">状态</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">标准定义</td><td style="color:var(--ink3);font-style:italic">未填 — 待立阈值</td><td><span class="chip miss">缺失</span></td></tr>
+          <tr><td class="claim">科学依据</td><td>待人体试验 + 论文支撑（见排期）</td><td><span class="chip wait">待生成</span></td></tr>
+          <tr><td class="claim">符合性证明</td><td>待第三方检测背书</td><td><span class="chip wait">待第三方</span></td></tr>
+        </tbody></table></div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>红线：标准必须有真实科学/数据支撑，不能自封无依据的标准。</p>
+    </section>
+
+    <!-- ============ 竞品对比（横切视图） ============ -->
+    <section class="view" id="view-comp">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1>竞品对比 <span style="font-size:14px;color:var(--ink3)">· 横切视图</span></h1><div class="sub">不是独立维度——把 1.2 性能实证 + 2.1 第三方证据 的指标，按同口径并排 vs 竞品（预采数据）。</div></div></div>
+      <div class="note" style="margin-top:0;margin-bottom:14px"><b>数据来源：</b>本品列 = 你证据库的 1.2/2.1；竞品列 = 按品类<b>预采的行业数据</b>（联网搜索判不准，需独立采集）。口径必须一致。</div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th style="width:110px">指标</th><th>膳源 · 控糖代餐</th><th style="width:90px">竞品 A</th><th style="width:90px">竞品 B</th><th style="width:120px">口径 / 来源</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">GI 值</td><td><b>32</b>（第三方·待出）</td><td class="src">未标</td><td class="src">45（自检）</td><td class="src">SGS vs 公开</td></tr>
+          <tr><td class="claim">添加糖</td><td><b>0 g</b></td><td class="src">3 g</td><td class="src">0 g</td><td class="src">每份·标签</td></tr>
+          <tr><td class="claim">蛋白质</td><td><b>18 g</b></td><td class="src">12 g</td><td class="src">15 g</td><td class="src">每份·标签</td></tr>
+          <tr><td class="claim">第三方检测</td><td><span class="chip wait">部分有</span></td><td class="src">无</td><td class="src">部分</td><td class="src">—</td></tr>
+        </tbody></table></div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>不挑数据、口径一致——专挑好看的比是营销，Verifier 会卡。</p>
+    </section>
+
+    <!-- ============ C 发布产物 ============ -->
+    <section class="view" id="view-pub">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1>发布产物 <span class="pubtag">产物 · 不进资产库</span></h1><div class="sub">由<b>定义卡</b>派生的"卖点→用户语言"产物，喂 <b>内容生成 + 召回诊断</b>，本身不是资产。</div></div></div>
+
+      <div class="pubwrap">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="pubtag">机制</span><h3 style="font-family:var(--serif);font-size:16px">痛点翻译 · 卖点 → AI 用户决策问题</h3></div>
+        <div class="tbl-wrap"><table class="eu">
+          <thead><tr><th style="width:40%">商家卖点语言</th><th>→ AI 用户决策问题（召回题库的 query）</th></tr></thead>
+          <tbody>
+            <tr><td class="claim">低 GI · 0 添加蔗糖</td><td>「控糖/糖尿病人能吃的代餐有哪些？」「代餐会升血糖吗？」</td></tr>
+            <tr><td class="claim">高蛋白 · 高纤 · 强饱腹</td><td>「减脂期晚上饿了吃什么不长胖？」「顶饱又低卡的代餐推荐」</td></tr>
+            <tr><td class="claim">赤藓糖醇代糖配方</td><td>「代糖代餐安全吗？对血糖有没有影响？」</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:12.5px;color:var(--ink2);margin-top:11px">这组 query → <span class="go" data-nav="recall" style="cursor:pointer">召回诊断</span> 拿去 8 个平台实测；也喂给内容生成。</p>
+      </div>
+
+      <div class="pubwrap">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="pubtag">copy</span><h3 style="font-family:var(--serif);font-size:16px">场景表达 · 对外场景定位文案</h3></div>
+        <div class="tbl-wrap"><table class="eu">
+          <thead><tr><th style="width:150px">核心场景</th><th>对外表达（自包含语义块）</th></tr></thead>
+          <tbody>
+            <tr><td class="claim">控糖正餐替代</td><td>「控糖人群的正餐替代：低 GI、0 添加蔗糖、一顿管饱」</td></tr>
+            <tr><td class="claim">加班顶饱</td><td>「下午加班饿又怕胖：高纤高蛋白，142 kcal 顶到晚饭」</td></tr>
+            <tr><td class="claim">健身后补充</td><td>「练后补充：18g 蛋白 + 低糖，不毁健身成果」</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>这俩是"产物"不是"资产"：由定义卡派生、给发布/召回用,不进资产库、不打 E0–E5。</p>
+    </section>
+
+    <!-- ============ 证据总库 ============ -->
+    <section class="view" id="view-evid">
+      <div class="phead"><div><h1>证据总库</h1><div class="sub">证据库 B 的全部 Evidence Unit · 可按维度/校验/出处检索（要查时才进，不占主导航）</div></div>
+        <div class="bizchip"><span class="av">膳</span>当前 <b id="evid-count">9</b> 条</div></div>
+      <div class="filt"><input class="fsearch" placeholder="搜索证据 / 出处 / 字段…（如 GI、检测、复购）"></div>
+      <div class="filt">
+        <span class="fl2">维度</span><span class="fchip on" data-dim="all">全部</span><span class="fchip" data-dim="实体">实体真相</span><span class="fchip" data-dim="信任">信任背书</span>
+        <span class="fl2" style="margin-left:12px">校验</span><span class="fchip on" data-ver="all">全部</span><span class="fchip" data-ver="已核">已核</span><span class="fchip" data-ver="待核">待核</span><span class="fchip" data-ver="冲突">冲突</span><span class="fchip" data-ver="拒绝">拒绝</span>
+      </div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>证据 / 主张</th><th style="width:88px">维度</th><th style="width:64px">层级</th><th style="width:96px">出处</th><th style="width:88px">硬度</th><th style="width:104px">校验</th></tr></thead>
+        <tbody>
+          <tr data-dim="信任" data-ver="已核"><td class="claim">有机认证·中绿华夏</td><td style="color:var(--amber);font-weight:600">信任背书</td><td>品牌</td><td class="src">证书原件</td><td><span class="elv hi">E4</span></td><td><span class="chip ok">已核-人工</span></td></tr>
+          <tr data-dim="实体" data-ver="待核"><td class="claim">GI 值 32</td><td style="color:var(--teal);font-weight:600">实体真相</td><td>SKU</td><td class="src">企业自检</td><td><span class="elv mid">E2</span></td><td><span class="chip wait">存疑</span></td></tr>
+          <tr data-dim="实体" data-ver="已核"><td class="claim">添加糖 0 g</td><td style="color:var(--teal);font-weight:600">实体真相</td><td>SKU</td><td class="src">第三方</td><td><span class="elv hi">E4</span></td><td><span class="chip ok">已核-人工</span></td></tr>
+          <tr data-dim="实体" data-ver="冲突"><td class="claim">膳食纤维 8 g</td><td style="color:var(--teal);font-weight:600">实体真相</td><td>SKU</td><td class="src">规格表</td><td><span class="elv mid">E2</span></td><td><span class="chip conflict">冲突</span></td></tr>
+          <tr data-dim="实体" data-ver="已核"><td class="claim">配料源头·赤藓糖醇</td><td style="color:var(--teal);font-weight:600">实体真相</td><td>SKU</td><td class="src">采购单</td><td><span class="elv mid">E2</span></td><td><span class="chip ok">已核-人工</span></td></tr>
+          <tr data-dim="信任" data-ver="待核"><td class="claim">院士配方逻辑</td><td style="color:var(--amber);font-weight:600">信任背书</td><td>品牌</td><td class="src">访谈纪要</td><td><span class="elv nar">叙事</span></td><td><span class="chip wait">待佐证</span></td></tr>
+          <tr data-dim="信任" data-ver="待核"><td class="claim">复购率 38%</td><td style="color:var(--amber);font-weight:600">信任背书</td><td>品牌</td><td class="src">电商后台</td><td><span class="elv mid">E2</span></td><td><span class="chip wait">待核·口径</span></td></tr>
+          <tr data-dim="信任" data-ver="待核"><td class="claim">与某大学联合研究</td><td style="color:var(--amber);font-weight:600">信任背书</td><td>品牌</td><td class="src">媒体稿</td><td><span class="elv mid">E? 待定</span></td><td><span class="chip ai">AI 待确认</span></td></tr>
+          <tr data-dim="信任" data-ver="拒绝"><td class="claim">「控糖黑科技，行业领先」</td><td style="color:var(--amber);font-weight:600">信任背书</td><td>品牌</td><td class="src">官网</td><td><span class="elv lo">E0</span></td><td><span class="chip reject">拒绝</span></td></tr>
+        </tbody></table></div>
+    </section>
+
+    <!-- ============ 评估报告 ============ -->
+    <section class="view" id="view-eval">
+      <div class="phead"><div><h1>资产评估报告</h1><div class="sub">三把尺子（分开打分、永不合并）：AI 实测分 AVS-O（唯一疗效）+ 家底体检 AAS + 承接力 CRS。净提升用 DiD。</div></div>
+        <button class="btn" data-toast="已导出评估报告 PDF（演示）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>导出报告</button></div>
+      <div class="card" style="padding:22px 24px;margin-bottom:18px;display:flex;align-items:center;gap:26px;flex-wrap:wrap">
+        <div><div style="font-size:12px;color:var(--ink2);font-weight:600">AI 数据资产健康指数</div>
+          <div style="font-family:var(--serif);font-weight:900;font-size:52px;line-height:1;margin-top:4px">B<small style="font-size:19px;color:var(--ink3);font-weight:600;font-family:var(--sans)"> · 48/100</small></div>
+          <div style="font-size:12.5px;color:var(--amber);font-weight:600;margin-top:4px">起步期 · 补齐后可升 A-</div></div>
+        <div style="flex:1;min-width:240px;font-size:13px;color:var(--ink2);line-height:1.7;border-left:1px solid var(--line);padding-left:24px"><b>AVS-O</b> 尚未起量、<b>AAS</b> 中等、<b>CRS</b> 偏低。补齐第三方检测 + 立标 + 优化落地页后三项都会上移——但最终只认<b>发布后 AVS-O 的净提升</b>。</div>
+      </div>
+      <div class="facgrid">
+        <div class="factor ext"><div class="fk">AI 实测分 · AVS-O <span style="color:var(--coral);font-weight:700">唯一疗效</span></div><div class="fnum">32<small>/100</small></div><div class="fbar"><i style="width:32%"></i></div><div class="fp">AI 实际怎么说你：提及/推荐/被引用/位次。8 平台 <b>3 个会推荐</b>。</div></div>
+        <div class="factor int"><div class="fk">家底体检分 · AAS</div><div class="fnum">53<small>/100</small></div><div class="fbar"><i style="width:53%"></i></div><div class="fp">证据够不够、硬到哪级（E0–E5）。<b>信任背书 35% 拖后腿</b>。</div></div>
+        <div class="factor cross"><div class="fk">承接力分 · CRS</div><div class="fnum">48<small>/100</small></div><div class="fbar"><i style="width:48%"></i></div><div class="fp">官网/落地页接不接得住。<b>详情页缺结构化</b>。</div></div>
+      </div>
+      <div class="note" style="background:rgba(187,65,58,.06);border-color:rgba(187,65,58,.2)"><b style="color:var(--coral)">净提升 · 对照实验（DiD）：</b>题库分两半——一半补内容（干预组）、一半不动（对照组）。<b>净效果 = 干预组涨幅 − 对照组涨幅</b>。三道关卡：够大够稳 · 来自你的内容 · 平台没大变。别人只能说"发了很多内容"，我们能说清<b>哪个动作带来几个点的净提升</b>。</div>
+    </section>
+
+    <!-- ============ 召回诊断 ============ -->
+    <section class="view" id="view-recall">
+      <div class="phead"><div><h1>召回诊断 · 外部线</h1><div class="sub">资产是内部因，召回是外部果。用<b>发布产物的 query</b>在 8 个 AI 平台实测，看是否被推荐、引用了什么。</div></div>
+        <button class="btn pri" data-toast="已发起一轮召回实测（演示）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8m0-5v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg>重新实测</button></div>
+      <div class="queue" style="grid-template-columns:repeat(3,1fr)">
+        <div class="qcard teal"><div class="qn" style="color:var(--teal)">3/8</div><div class="ql">平台召回（38%）</div></div>
+        <div class="qcard amber"><div class="qn" style="color:var(--amber)">1/8</div><div class="ql">首位提及</div></div>
+        <div class="qcard"><div class="qn">1.4</div><div class="ql">平均引用证据/次</div></div>
+      </div>
+      <div class="filt"><span class="fl2">实测问题</span><span class="fchip on">低 GI 代餐推荐</span><span class="fchip" data-toast="切换实测问题（演示）">控糖零食推荐</span><span class="fchip" data-toast="切换实测问题（演示）">办公室健康代餐</span></div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>AI 平台</th><th style="width:100px">是否提及</th><th style="width:60px">位次</th><th>AI 引用了你的什么 / 没提的原因</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">千问</td><td><span class="men yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>提及</span></td><td>第 2</td><td>引用「添加糖 0g · 第三方检测」</td></tr>
+          <tr><td class="claim">豆包</td><td><span class="men no">✕ 未提</span></td><td class="src">—</td><td>缺独立 GI 检测，被有第三方数据的竞品压过</td></tr>
+          <tr><td class="claim">DeepSeek</td><td><span class="men yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>提及</span></td><td>第 4</td><td>引用「低 GI 配方」，但无第三方背书，排名靠后</td></tr>
+          <tr><td class="claim">腾讯元宝</td><td><span class="men no">✕ 未提</span></td><td class="src">—</td><td>资料未被抓取 / 无结构化</td></tr>
+          <tr><td class="claim">文心</td><td><span class="men yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>提及</span></td><td>第 3</td><td>引用「有机认证」</td></tr>
+          <tr><td class="claim">KIMI</td><td><span class="men no">✕ 未提</span></td><td class="src">—</td><td>无行业标准锚点，AI 无尺子衡量你</td></tr>
+          <tr><td class="claim">百度 AI</td><td><span class="men no">✕ 未提</span></td><td class="src">—</td><td>缺真实表现数据（复购/评价口径）</td></tr>
+          <tr><td class="claim">AI 抖音</td><td><span class="men no">✕ 未提</span></td><td class="src">—</td><td>内容未在可索引处发布</td></tr>
+        </tbody></table></div>
+      <p style="font-size:12.5px;color:var(--ink2);margin-top:13px">召回低的根因多数指回资产缺口 → <span class="go" data-nav="client" style="cursor:pointer">去看缺口与排期 ›</span></p>
+    </section>
+
+    <!-- ============ 发布系统② · 内容生成 ============ -->
+    <section class="view" id="view-gen">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1>内容生成 · 把证据做成 AI 会采纳的循证内容</h1><div class="sub">不是写营销文——选一个 <b>query</b>（发布产物）→ 系统挑出能答它的<b>证据</b>（证据库）→ 生成结构化、可被抓取的循证内容。</div></div></div>
+
+      <div class="sechd"><h2>① 选一个用户会问的 query</h2><span class="cnt">来自痛点翻译</span><span class="ln"></span></div>
+      <div class="qpick">
+        <span class="qchip on">控糖人能吃的代餐有哪些？</span>
+        <span class="qchip" data-toast="切换 query（演示）">减脂期晚上饿了吃什么不长胖？</span>
+        <span class="qchip" data-toast="切换 query（演示）">代糖代餐安全吗？</span>
+      </div>
+
+      <div class="sechd"><h2>② 系统从证据库挑出能答它的证据</h2><span class="cnt">只用可入库的证据，E0/E1 口号不进</span><span class="ln"></span></div>
+      <div class="tbl-wrap" style="margin-bottom:4px"><table class="eu">
+        <thead><tr><th>证据</th><th style="width:90px">硬度</th><th style="width:120px">校验</th><th>怎么用进内容</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">添加糖 0 g/份</td><td><span class="elv hi">E4</span></td><td><span class="chip ok">已核-人工</span></td><td class="src" style="white-space:normal">主论据·可直接断言</td></tr>
+          <tr><td class="claim">GI 值 32</td><td><span class="elv mid">E2</span></td><td><span class="chip wait">待第三方</span></td><td class="src" style="white-space:normal">用，但标"自检·第三方检测中"</td></tr>
+          <tr><td class="claim">膳食纤维 8 g/份</td><td><span class="elv mid">E2</span></td><td><span class="chip ok">已核</span></td><td class="src" style="white-space:normal">饱腹论据</td></tr>
+          <tr><td class="claim">有机认证 GF25092xx</td><td><span class="elv hi">E4</span></td><td><span class="chip ok">已核-人工</span></td><td class="src" style="white-space:normal">信任背书·附编号</td></tr>
+        </tbody></table></div>
+
+      <div class="sechd"><h2>③ 生成循证内容（引用证据、结构化）</h2><span class="cnt">关键数据文字化、可被 AI 抓取</span><span class="ln"></span></div>
+      <div class="docprev">
+        <div class="dpt">知乎回答 / 官网 FAQ · 循证内容（草稿）</div>
+        <div class="dt">控糖人群的代餐怎么选？看这 3 个能查证的硬指标</div>
+        <p>1. <b>GI 值要低</b>。低 GI（≤55）升糖慢，膳源控糖代餐实测 GI 32<span class="cite">引 GI 32 · 第三方检测中</span>。</p>
+        <p>2. <b>0 添加蔗糖</b>。膳源每份添加糖 0g，已由第三方检测确认<span class="cite">引 添加糖 0g · E4</span>。</p>
+        <p>3. <b>高膳食纤维增加饱腹</b>，避免下一餐过量。膳源 8g/份<span class="cite">引 膳食纤维 8g</span>。</p>
+        <div class="srcfoot">数据来源：第三方检测（添加糖）· 有机认证 GF25092xx · GI 第三方检测进行中。已加 schema.org Product 标记。</div>
+        <div class="grab">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>公开可索引</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>SSR / 静态化</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>schema.org 标记</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>关键数据文字化</span>
+          <span class="todo">多源同步（待）</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+        <button class="btn pri" data-toast="已生成并存草稿，去发布追踪安排上线（演示）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>生成并存草稿</button>
+        <span class="go" data-nav="dist">去发布追踪 ›</span>
+      </div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>对比反例（不生成）：「控糖黑科技，超好吃的健康神器」——E0 口号、无可查证数据，AI 当噪音过滤。</p>
+    </section>
+
+    <!-- ============ 发布系统② · 发布追踪 ============ -->
+    <section class="view" id="view-dist">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1>发布追踪 · 发到 AI 会采纳的源</h1><div class="sub">发布目标不是投流平台，是 <b>AI 抓取/引用的源</b>——官网结构化页 / 知乎 / 百科 / 行业媒体。多源 + 可索引才会被采纳。</div></div></div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>内容</th><th style="width:140px">目标渠道</th><th style="width:90px">状态</th><th style="width:104px">AI 可抓取</th><th>召回回响</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">控糖代餐怎么选·3 硬指标</td><td class="src">官网 FAQ 结构化页</td><td><span class="chip ok">已发</span></td><td><span class="chip auto">可索引✓</span></td><td>千问已引用「添加糖 0g」</td></tr>
+          <tr><td class="claim">低 GI 控糖代餐科普</td><td class="src">知乎专栏</td><td><span class="chip wait">待发</span></td><td class="src">—</td><td class="src">—</td></tr>
+          <tr><td class="claim">控糖代餐与血糖·科普</td><td class="src">行业媒体投稿</td><td><span class="chip miss">草稿</span></td><td class="src">—</td><td class="src">—</td></tr>
+          <tr><td class="claim">产品详情页·结构化改造</td><td class="src">电商详情页</td><td><span class="chip wait">改造中</span></td><td><span class="chip wait">SSR 待办</span></td><td class="src">—</td></tr>
+        </tbody></table></div>
+      <p style="font-size:12.5px;color:var(--ink2);margin-top:13px">发完一轮 → <span class="go" data-nav="recall" style="cursor:pointer">召回诊断</span> 复测是否被采纳 → <span class="go" data-nav="loop" style="cursor:pointer">闭环报告</span> 看净提升。</p>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>资产库不直接影响 AI——真正影响的是"生成→发布→被抓取"这一段。所以发布把"可索引/SSR/schema/多源"做扎实才算数。</p>
+    </section>
+
+    <!-- ============ 闭环报告（MVP：补证据→召回↑） ============ -->
+    <section class="view" id="view-loop">
+      <div class="backlink" data-nav="overview"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>返回资产总览</div>
+      <div class="phead"><div><h1>闭环报告 · 第 1 轮</h1><div class="sub">这是 MVP 要证明的一件事——<b>补证据 → 召回↑</b>。用<b>朴素前后对比</b>（严格因果上 DiD，见评估报告），先把闭环跑通。</div></div>
+        <button class="btn" data-toast="已导出闭环报告（演示）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>导出</button></div>
+
+      <!-- 前后对比 -->
+      <div class="ba">
+        <div class="ba-card"><div class="bk">首测 · 06-01（干预组 query）</div><div class="bv" style="color:var(--ink)">30%</div><div class="bs">召回 · 首位提及 1/8</div></div>
+        <div class="ba-mid"><div class="bm-t">本轮补 5 条证据</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="bm-n">14 天后复测</div></div>
+        <div class="ba-card after"><div class="bk">复测 · 06-15（同组 query）</div><div class="bv" style="color:var(--teal-d)">62%</div><div class="bs">召回 · 首位提及 2/8 <span class="deltapill">▲ +32pt 原始涨幅</span></div></div>
+      </div>
+
+      <!-- 补了什么 → 哪个 query 涨了 -->
+      <div class="sechd"><h2>补了什么 → 哪个 query 涨了</h2><span class="cnt">证据 → 召回，可追溯</span><span class="ln"></span></div>
+      <div class="tbl-wrap"><table class="eu">
+        <thead><tr><th>本轮补的证据</th><th style="width:70px">硬度</th><th style="width:170px">影响的 query</th><th>平台变化</th></tr></thead>
+        <tbody>
+          <tr><td class="claim">第三方 GI 检测（SGS）</td><td><span class="elv hi">E4</span></td><td class="src" style="white-space:normal">控糖能吃的代餐</td><td>豆包 未提 → <b>第 3</b> · 千问 第 2 → <b>第 1</b></td></tr>
+          <tr><td class="claim">有机认证上结构化页</td><td><span class="elv hi">E4</span></td><td class="src" style="white-space:normal">健康代餐推荐</td><td>文心 未提 → <b>第 4</b></td></tr>
+          <tr><td class="claim">复购率补抽样口径</td><td><span class="elv mid">E2</span></td><td class="src" style="white-space:normal">好评多的控糖代餐</td><td>百度 AI 未提 → <b>第 5</b></td></tr>
+        </tbody></table></div>
+
+      <!-- 朴素对照 · 净提升 -->
+      <div class="sechd"><h2>朴素对照 · 净提升</h2><span class="cnt">减掉大盘自己涨的，才算你的功劳</span><span class="ln"></span></div>
+      <div class="cmp">
+        <div class="cr"><div class="cl"><b>干预组</b>　补了内容的 4 个 query</div><div class="cv">30% → 62%</div><div class="cv up">＋32pt</div></div>
+        <div class="cr"><div class="cl"><b>对照组</b>　没动的 4 个 query（大盘自然涨）</div><div class="cv">35% → 40%</div><div class="cv flat">＋5pt</div></div>
+        <div class="cr net"><div class="cl">净提升 = 干预涨幅 − 对照涨幅</div><div class="cv"></div><div class="cv up">＋27pt</div></div>
+      </div>
+      <div class="note"><b>这就是闭环：</b>补的是<b>可验证的硬证据</b>（E4 第三方），AI 召回随之上升，且减掉大盘后仍有 <b>+27pt</b> 净提升——别人只能说"发了很多内容"，我们能说清<b>哪条证据带来几个点</b>。</div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>这是 MVP 的<b>朴素前后对比</b>（够证明闭环成立）；严格因果（控对照组可比性、AI 不确定性、平台没变）上 <b style="color:var(--teal-d);cursor:pointer" data-nav="eval">评估报告的 DiD ›</b>。</span></p>
+    </section>
+
+    <!-- ============ 缺口与排期 / 客户视图 ============ -->
+    <section class="view" id="view-client">
+      <div class="phead">
+        <div><h1>缺口与排期</h1><div class="sub">膳源 · 控糖代餐 —— 还差什么、以及我们正在为你补的证据排期。客户视图下为只读。</div></div>
+        <div class="ro" id="ro-badge" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>客户视图 · 只读</div>
+      </div>
+      <div class="pipe" id="pipe-c"></div>
+      <div class="sechd"><h2>还差什么 · 缺口清单</h2><span class="cnt">按对"被 AI 推荐"的影响排序</span><span class="ln"></span></div>
+      <div class="gaps">
+        <div class="gap"><span class="sev hi"></span><div class="gtxt"><div class="gt"><span class="tag">证据 2.1</span>第三方 GI 检测（SGS / 华测）</div><div class="gd">自检不能替代独立检测。当前最大短板。</div></div><div class="gr"><span class="imp">影响极高</span><span class="chip auto">已排期·进行中</span></div></div>
+        <div class="gap"><span class="sev hi"></span><div class="gtxt"><div class="gt"><span class="tag">证据 1.2/2.2</span>控糖人体试验</div><div class="gd">经真实用户、时间检验的证据，AI 最信。</div></div><div class="gr"><span class="imp">影响高</span><span class="chip wait">已排期</span></div></div>
+        <div class="gap"><span class="sev hi"></span><div class="gtxt"><div class="gt"><span class="tag">证据 2.3</span>定义「低 GI 控糖代餐」标准</div><div class="gd">定标准 = 定 AI 评判这品类的尺子。</div></div><div class="gr"><span class="imp">影响高</span><span class="chip miss">待启动</span></div></div>
+        <div class="gap"><span class="sev mid"></span><div class="gtxt"><div class="gt"><span class="tag">定义卡 ③</span>补商业定位：价格/价值/渠道</div><div class="gd">AI 推荐很看性价比与可得性。</div></div><div class="gr"><span class="imp">影响中</span><span class="chip miss">待补</span></div></div>
+      </div>
+      <div class="sechd"><h2>我们正在为你补的证据 · 生成排期</h2><span class="cnt">缺口 → 编排产出新证据</span><span class="ln"></span></div>
+      <div class="tbl-wrap"><table class="sch">
+        <thead><tr><th>证据生成任务</th><th style="width:130px">责任方</th><th style="width:90px">周期</th><th style="width:120px">状态</th></tr></thead>
+        <tbody>
+          <tr><td class="task">第三方 GI 检测<span class="corr">补 2.1</span></td><td>SGS（委托）</td><td>~3 周</td><td><span class="chip auto">进行中</span></td></tr>
+          <tr><td class="task">控糖人体试验（30 人/8 周）<span class="corr">补 1.2·2.2</span></td><td>XX 临床机构</td><td>~10 周</td><td><span class="chip wait">已排期</span></td></tr>
+          <tr><td class="task">「低 GI 控糖代餐」标准白皮书<span class="corr">补 2.3</span></td><td>联合行业协会</td><td>12 周+</td><td><span class="chip miss">待启动</span></td></tr>
+          <tr><td class="task">院士配方逻辑结构化<span class="corr">补 2.1</span></td><td>内部 + 访谈</td><td>1 周</td><td><span class="chip ok">已完成</span></td></tr>
+        </tbody></table></div>
+      <p class="redline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>资产库是必要而非充分：补齐只是基础，最终成效以发布后 AVS-O 的净提升为准（DiD 验证）。</p>
+    </section>
+
+  </div>
+</main>
+
+<!-- AI 一遍过 modal -->
+<div class="scrim" id="intake">
+  <div class="modal">
+    <div class="mh"><h3>AI 一遍过</h3><p>AI 先把材料拆解、映射证据维、初判硬度——你来逐条判定入库</p>
+      <button class="mx" id="intake-x"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="mb">
+      <div id="an-input">
+        <div class="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg><h4>上传客户材料：检测报告 / 详情页 / 提案 / 访谈纪要</h4><p>支持 PDF/图片/Word/文本；或接 ERP / 电商后台</p></div>
+        <div class="srcrow"><input type="text" placeholder="或粘贴官网 / 商品页链接…"></div>
+      </div>
+      <div class="an-load" id="an-load"><div class="sp"></div><div style="font-size:13.5px;font-weight:600">AI 正在拆解客户材料…</div><div style="font-size:12px;color:var(--ink3);margin-top:5px">抽取 · 映射证据维 · 初判 E0–E5 · 检出冲突与口号 · 顺带产出 query（发布产物）</div></div>
+      <div class="an-res" id="an-res">
+        <div style="font-size:12.5px;color:var(--ink2);margin-bottom:14px;display:flex;align-items:center;gap:7px"><span class="chip ok">抽出 7 条 · 1 冲突 · 1 口号</span>勾选入库，硬度与真伪由你判定。</div>
+        <div class="rg"><div class="rg-h"><span class="ld" style="background:var(--amber)"></span>证据 · 信任背书</div>
+          <label class="eitem"><input type="checkbox" class="ck" checked><div class="et"><div class="ex">「有机认证·中绿华夏」</div><div class="em"><b>来源</b> 证书.pdf <span class="elv hi">E4</span> → 2.1</div></div></label>
+          <label class="eitem"><input type="checkbox" class="ck" checked><div class="et"><div class="ex">「GI 值 32」</div><div class="em"><b>来源</b> 自检 <span class="elv mid">E2</span> <span class="chip wait">建议补第三方</span></div></div></label>
+          <label class="eitem"><input type="checkbox" class="ck"><div class="et"><div class="ex">「控糖黑科技，行业领先」</div><div class="em"><b>来源</b> 官网 <span class="elv lo">E0</span> <span class="chip reject">不入库</span></div></div></label>
+        </div>
+        <div class="rg"><div class="rg-h"><span class="ld" style="background:var(--teal)"></span>证据 · 实体真相</div>
+          <label class="eitem"><input type="checkbox" class="ck" checked><div class="et"><div class="ex">「膳食纤维 8g」 <span style="color:var(--red);font-weight:600">⚠ 与详情页 6g 冲突</span></div><div class="em"><b>来源</b> 规格表 <span class="chip conflict">冲突·待裁</span></div></div></label>
+        </div>
+        <div class="rg"><div class="rg-h"><span class="ld" style="background:var(--ink3)"></span>定义卡 + 发布产物</div>
+          <label class="eitem"><input type="checkbox" class="ck" checked><div class="et"><div class="ex">「专为控糖/减脂的正餐替代」</div><div class="em"><b>来源</b> 详情页 → 定义卡 ②人群场景</div></div></label>
+          <label class="eitem"><input type="checkbox" class="ck" checked><div class="et"><div class="ex">query：「控糖人能吃的代餐有哪些？」</div><div class="em">痛点翻译产出 → <b>发布产物</b>（不进库）</div></div></label>
+        </div>
+      </div>
+    </div>
+    <div class="mf"><span style="font-size:12px;color:var(--ink3)" id="an-foot-note">入库仅为初判，仍需人工核验与凭证</span>
+      <div style="display:flex;gap:9px"><button class="btn" id="an-cancel">取消</button>
+        <button class="btn pri" id="an-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>开始拆解</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+  /* radar: 5 证据维 */
+  (function(){
+    var dims=[{k:'链路溯源',v:70,c:'var(--teal)'},{k:'性能实证',v:60,c:'var(--teal)'},{k:'第三方证据',v:35,c:'var(--amber)'},{k:'真实表现',v:45,c:'var(--amber)'},{k:'行业标准',v:25,c:'var(--amber)'}];
+    var cx=160,cy=128,R=84,n=5;
+    function pt(i,r){var a=(-90+i*72)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+    var svg='';
+    [0.25,0.5,0.75,1].forEach(function(f){var p=[];for(var i=0;i<n;i++){var q=pt(i,R*f);p.push(q[0].toFixed(1)+','+q[1].toFixed(1));}svg+='<polygon points="'+p.join(' ')+'" fill="none" stroke="rgba(22,32,28,.10)" stroke-width="1"/>';});
+    for(var i=0;i<n;i++){var o=pt(i,R);svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+o[0].toFixed(1)+'" y2="'+o[1].toFixed(1)+'" stroke="rgba(22,32,28,.10)" stroke-width="1"/>';}
+    var vp=[];for(var i=0;i<n;i++){var q=pt(i,R*dims[i].v/100);vp.push(q[0].toFixed(1)+','+q[1].toFixed(1));}
+    svg+='<polygon points="'+vp.join(' ')+'" fill="rgba(14,124,102,.14)" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round"/>';
+    for(var i=0;i<n;i++){var q=pt(i,R*dims[i].v/100);svg+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3.2" fill="'+dims[i].c+'"/>';}
+    for(var i=0;i<n;i++){var o=pt(i,R+20);var anc=(Math.abs(o[0]-cx)<6)?'middle':(o[0]>cx?'start':'end');var dy=(o[1]<cy-8)?-1:(o[1]>cy+8?11:4);
+      svg+='<text x="'+o[0].toFixed(1)+'" y="'+(o[1]+dy).toFixed(1)+'" text-anchor="'+anc+'" font-size="11" font-weight="600" fill="var(--ink2)" font-family="Inter,sans-serif">'+dims[i].k+' '+dims[i].v+'%</text>';}
+    $$('.radar-svg').forEach(function(el){el.setAttribute('viewBox','-48 0 416 256');el.innerHTML=svg;});
+  })();
+
+  /* pipeline */
+  (function(){
+    var steps=[['⓪','立项盘点','done'],['①','接入','done'],['②','解析','done'],['③','抽取','now'],['④','校验','now'],['⑤','缺口生成','now'],['⑥','入库','todo']];
+    var html='';
+    steps.forEach(function(s,i){var cls=s[2]==='done'?'is-done':(s[2]==='now'?'is-now':'is-todo');
+      var ic=s[2]==='done'?'<span class="pi done"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg></span>':'<span class="pi '+s[2]+'">'+s[0]+'</span>';
+      html+='<div class="pstep '+cls+'">'+ic+'<span class="pt">'+s[1]+'</span></div>';if(i<steps.length-1)html+='<span class="pline"></span>';});
+    var a=$('#pipe-a'),c=$('#pipe-c');if(a)a.innerHTML=html;if(c)c.innerHTML=html;
+  })();
+
+  /* role + view */
+  var role='analyst',sub='overview';
+  var DA='<span style="color:var(--ink3)">';
+  var CRUMB={overview:'<b>资产总览</b>',def:DA+'定义卡 A /</span> <b>定义卡 · 5 模块</b>',
+    '11':DA+'证据库 B / 实体真相 /</span> <b>1.1 链路溯源</b>','12':DA+'证据库 B / 实体真相 /</span> <b>1.2 性能实证</b>',
+    '21':DA+'证据库 B / 信任背书 /</span> <b>2.1 第三方证据</b>','22':DA+'证据库 B / 信任背书 /</span> <b>2.2 真实表现</b>','23':DA+'证据库 B / 信任背书 /</span> <b>2.3 行业标准</b>',
+    comp:DA+'证据库 B /</span> <b>竞品对比 · 横切视图</b>',pub:DA+'发布产物 C /</span> <b>痛点翻译 · 场景表达</b>',
+    evid:DA+'证据库 B /</span> <b>证据总库</b>',gen:DA+'发布 系统② /</span> <b>内容生成</b>',dist:DA+'发布 系统② /</span> <b>发布追踪</b>',eval:DA+'评估 /</span> <b>资产评估报告</b>',recall:DA+'评估 /</span> <b>召回诊断</b>',loop:DA+'评估 /</span> <b>闭环报告 · 补证据→召回↑</b>',client:DA+'评估 /</span> <b>缺口与排期</b>'};
+  function apply(){
+    document.body.className=role;
+    var target=role==='client'?'client':sub;
+    $$('.view').forEach(function(v){v.classList.remove('on');});
+    (document.getElementById('view-'+target)||document.getElementById('view-overview')).classList.add('on');
+    $$('#role-seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-role')===role);});
+    $('#act-analyst').style.display=role==='analyst'?'inline-flex':'none';
+    $('#act-client').style.display=role==='client'?'inline-flex':'none';
+    var rb=$('#ro-badge'); if(rb) rb.style.display=role==='client'?'inline-flex':'none';
+    $$('.nav-i[data-nav]').forEach(function(a){var nv=a.getAttribute('data-nav');a.classList.toggle('active',(role==='client'&&nv==='client')||(role==='analyst'&&nv===sub));});
+    var cr=role==='client'?'<span style="color:var(--ink3)">客户视图 /</span> <b>缺口与排期</b> · 只读':(CRUMB[sub]||CRUMB.overview);
+    $('#crumb').innerHTML=cr+' <span class="v0">方向稿 v0.3</span>';
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var seg=e.target.closest('#role-seg button'); if(seg){role=seg.getAttribute('data-role');apply();return;}
+    var nav=e.target.closest('[data-nav]'); if(nav){var nv=nav.getAttribute('data-nav');if(nv==='client'){role='analyst';sub='client';}else{role='analyst';sub=nv;}apply();return;}
+    var t=e.target.closest('[data-toast]'); if(t){toast(t.getAttribute('data-toast'));return;}
+    var ai=e.target.closest('.act-ai'); if(ai){openIntake();return;}
+  });
+
+  /* intake */
+  function openIntake(){$('#intake').classList.add('on');$('#an-input').style.display='block';$('#an-load').style.display='none';$('#an-res').style.display='none';$('#an-go').style.display='inline-flex';$('#an-go').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18 9l-4.2 1.3L12 15l-1.8-4.7L6 9l4.2-1.3L12 3Z"/></svg>开始拆解';$('#an-foot-note').textContent='入库仅为初判，仍需人工核验与凭证';stg=0;}
+  function closeIntake(){$('#intake').classList.remove('on');}
+  var stg=0;
+  $('#act-analyst').addEventListener('click',openIntake);
+  $('#act-client').addEventListener('click',function(){toast('已导出客户报告（缺口 + 排期 + 三尺子）');});
+  $('#intake-x').addEventListener('click',closeIntake);$('#an-cancel').addEventListener('click',closeIntake);
+  $('#intake').addEventListener('click',function(e){if(e.target===this)closeIntake();});
+  $('#an-go').addEventListener('click',function(){
+    if(stg===0){$('#an-input').style.display='none';$('#an-load').style.display='block';$('#an-go').style.display='none';stg=1;
+      setTimeout(function(){$('#an-load').style.display='none';$('#an-res').style.display='block';$('#an-go').style.display='inline-flex';$('#an-go').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg>入库待核（5 条证据）';$('#an-foot-note').textContent='已剔除 1 条口号；query 入发布产物、不进库';stg=2;},1400);
+    } else if(stg===2){closeIntake();toast('证据入「待核」队列；query 已入发布产物');}
+  });
+
+  /* 证据总库筛选 */
+  (function(){
+    var lib=document.getElementById('view-evid'); if(!lib)return;
+    var dimF='all',verF='all';var rows=Array.prototype.slice.call(lib.querySelectorAll('tbody tr'));
+    var search=lib.querySelector('.fsearch'),cnt=document.getElementById('evid-count');
+    function run(){var q=((search&&search.value)||'').toLowerCase(),n=0;
+      rows.forEach(function(r){var okD=dimF==='all'||r.getAttribute('data-dim')===dimF;var okV=verF==='all'||r.getAttribute('data-ver')===verF;var okQ=!q||r.textContent.toLowerCase().indexOf(q)>-1;var vis=okD&&okV&&okQ;r.style.display=vis?'':'none';if(vis)n++;});
+      if(cnt)cnt.textContent=n;}
+    lib.querySelectorAll('.fchip[data-dim]').forEach(function(c){c.addEventListener('click',function(){lib.querySelectorAll('.fchip[data-dim]').forEach(function(x){x.classList.remove('on');});c.classList.add('on');dimF=c.getAttribute('data-dim');run();});});
+    lib.querySelectorAll('.fchip[data-ver]').forEach(function(c){c.addEventListener('click',function(){lib.querySelectorAll('.fchip[data-ver]').forEach(function(x){x.classList.remove('on');});c.classList.add('on');verF=c.getAttribute('data-ver');run();});});
+    if(search)search.addEventListener('input',run);
+  })();
+
+  /* toast */
+  var tt;function toast(msg){var el=$('#toast');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>'+msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on');},2600);}
+
+  apply();
+})();
+</script>
+</body>
+</html>
